@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 英文學習系統設計｜3 週一對一顧問方案</title>
+  <meta name="description" content="3 週一對一顧問方案，運用顧問諮詢、AI 工作流、科學學習法與學習路徑設計，協助職場成人建立可持續運作的英文學習系統。" />
+  <style>
+    :root {
+      --navy: #0f2742;
+      --navy-2: #173a5e;
+      --ink: #1d2939;
+      --muted: #667085;
+      --line: #d0d5dd;
+      --bg: #f7f4ef;
+      --card: #ffffff;
+      --soft: #eef4f7;
+      --accent: #1b8a84;
+      --accent-dark: #116a66;
+      --orange: #d9822b;
+      --shadow: 0 16px 40px rgba(15, 39, 66, 0.10);
+      --radius: 22px;
+      --max: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(18px);
+      background: rgba(247, 244, 239, 0.86);
+      border-bottom: 1px solid rgba(208, 213, 221, 0.75);
+    }
+
+    .topbar-inner {
+      height: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .brand {
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--navy);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-weight: 750;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      cursor: pointer;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(27, 138, 132, 0.22);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--navy);
+      border-color: var(--line);
+    }
+
+    .section {
+      padding: 88px 0;
+    }
+
+    .section-tight {
+      padding: 64px 0;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 92px 0 76px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(27, 138, 132, 0.16), transparent 28%),
+        radial-gradient(circle at 85% 25%, rgba(217, 130, 43, 0.13), transparent 28%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--bg) 100%);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(27, 138, 132, 0.10);
+      color: var(--accent-dark);
+      font-size: 14px;
+      font-weight: 760;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      color: var(--navy);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: clamp(38px, 5vw, 64px);
+      margin-bottom: 22px;
+    }
+
+    h2 {
+      font-size: clamp(30px, 3.5vw, 44px);
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 21px;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .lead {
+      font-size: 20px;
+      color: #344054;
+      margin-bottom: 30px;
+      max-width: 680px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .microcopy {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .mockup {
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(208, 213, 221, .8);
+      box-shadow: var(--shadow);
+      border-radius: 28px;
+      padding: 22px;
+      position: relative;
+    }
+
+    .mockup::before {
+      content: "";
+      position: absolute;
+      inset: -16px;
+      border: 1px solid rgba(27, 138, 132, .16);
+      border-radius: 34px;
+      z-index: -1;
+    }
+
+    .browser-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .dashboard-title {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .workflow {
+      display: grid;
+      gap: 12px;
+    }
+
+    .workflow-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid #e4e7ec;
+      border-radius: 16px;
+    }
+
+    .workflow-item strong {
+      color: var(--navy);
+    }
+
+    .tag {
+      display: inline-flex;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(27, 138, 132, .10);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .section-head {
+      max-width: 760px;
+      margin-bottom: 36px;
+    }
+
+    .section-head.center {
+      text-align: center;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 18px;
+      margin-top: 12px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(208, 213, 221, .8);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(15, 39, 66, 0.055);
+    }
+
+    .card p, .method-card p, .timeline-card p, .faq-answer {
+      color: #475467;
+    }
+
+    .pain-card {
+      min-height: 172px;
+    }
+
+    .number {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .highlight-band {
+      background: var(--navy);
+      color: white;
+      border-radius: 32px;
+      padding: 46px;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 36px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .highlight-band h2,
+    .highlight-band h3 {
+      color: white;
+    }
+
+    .highlight-band p {
+      color: rgba(255,255,255,.82);
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .compare-box {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .compare-box ul {
+      padding-left: 20px;
+      margin: 12px 0 0;
+      color: rgba(255,255,255,.84);
+    }
+
+    .methods {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .method-card {
+      background: white;
+      border-radius: 26px;
+      border: 1px solid rgba(208, 213, 221, .85);
+      padding: 30px;
+      box-shadow: 0 10px 28px rgba(15, 39, 66, 0.06);
+    }
+
+    .method-label {
+      color: var(--orange);
+      font-weight: 850;
+      margin-bottom: 8px;
+      font-size: 14px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .method-card ul,
+    .audience-list,
+    .price-list {
+      margin: 16px 0 0;
+      padding-left: 20px;
+      color: #475467;
+    }
+
+    .method-card li,
+    .audience-list li,
+    .price-list li {
+      margin: 7px 0;
+    }
+
+    .outcomes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .outcome-card {
+      background: #ffffff;
+      border: 1px solid #e4e7ec;
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .outcome-card strong {
+      color: var(--navy);
+      display: block;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .model-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .model-card {
+      background: white;
+      border-radius: 22px;
+      border: 1px solid #e4e7ec;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .model-card::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: rgba(27, 138, 132, .09);
+    }
+
+    .model-letter {
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 18px;
+    }
+
+    .timeline-card {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 28px;
+      align-items: start;
+      background: white;
+      border: 1px solid #e4e7ec;
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 8px 22px rgba(15, 39, 66, 0.045);
+    }
+
+    .timeline-step {
+      color: var(--accent-dark);
+      font-weight: 900;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .check-card,
+    .no-card {
+      background: white;
+      border-radius: 26px;
+      padding: 28px;
+      border: 1px solid #e4e7ec;
+    }
+
+    .check-card h3 {
+      color: var(--accent-dark);
+    }
+
+    .no-card h3 {
+      color: #a14e16;
+    }
+
+    .pricing {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      background: var(--navy);
+      color: white;
+      border-radius: 30px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+    }
+
+    .price-card h2,
+    .price-card h3 {
+      color: white;
+    }
+
+    .price {
+      font-size: clamp(42px, 5vw, 64px);
+      font-weight: 900;
+      margin: 18px 0 6px;
+      letter-spacing: -0.04em;
+    }
+
+    .original-price {
+      color: rgba(255,255,255,.68);
+      margin-bottom: 22px;
+    }
+
+    .detail-card {
+      background: white;
+      border: 1px solid #e4e7ec;
+      border-radius: 30px;
+      padding: 34px;
+    }
+
+    .profile {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 28px;
+      align-items: center;
+      background: white;
+      border: 1px solid #e4e7ec;
+      border-radius: 30px;
+      padding: 34px;
+      box-shadow: 0 10px 28px rgba(15, 39, 66, 0.06);
+    }
+
+    .profile-badge {
+      background: var(--soft);
+      border-radius: 24px;
+      padding: 26px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      background: white;
+      border: 1px solid #d0d5dd;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .faq {
+      display: grid;
+      gap: 12px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: white;
+      border: 1px solid #e4e7ec;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      font-size: 17px;
+      color: var(--navy);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .faq-icon {
+      font-size: 24px;
+      color: var(--accent);
+      margin-left: 16px;
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 22px 20px;
+    }
+
+    .faq-item.active .faq-answer {
+      display: block;
+    }
+
+    .faq-item.active .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    .final-cta {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: white;
+      text-align: center;
+      border-radius: 34px;
+      padding: 56px 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .final-cta h2 {
+      color: white;
+    }
+
+    .final-cta p {
+      color: rgba(255,255,255,.82);
+      max-width: 720px;
+      margin: 0 auto 26px;
+      font-size: 18px;
+    }
+
+    footer {
+      padding: 32px 0 46px;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    @media (max-width: 920px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero-grid,
+      .highlight-band,
+      .pricing,
+      .profile {
+        grid-template-columns: 1fr;
+      }
+
+      .cards,
+      .outcomes {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .methods,
+      .two-col,
+      .compare,
+      .model-row {
+        grid-template-columns: 1fr;
+      }
+
+      .timeline-card {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .container {
+        width: min(100% - 28px, var(--max));
+      }
+
+      .topbar-inner {
+        height: 64px;
+      }
+
+      .brand {
+        font-size: 14px;
+      }
+
+      .section {
+        padding: 64px 0;
+      }
+
+      .hero {
+        padding: 60px 0 54px;
+      }
+
+      .lead {
+        font-size: 17px;
+      }
+
+      .cards,
+      .outcomes {
+        grid-template-columns: 1fr;
+      }
+
+      .highlight-band,
+      .price-card,
+      .detail-card,
+      .profile,
+      .final-cta {
+        padding: 28px;
+        border-radius: 24px;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .hero-actions {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">AI 英文學習系統設計</a>
+      <nav class="nav-links" aria-label="主要導覽">
+        <a href="#methods">方法特色</a>
+        <a href="#outcomes">你會完成什麼</a>
+        <a href="#process">三週流程</a>
+        <a href="#pricing">內測方案</a>
+        <a class="btn btn-primary" href="https://forms.gle/your-form-link" target="_blank" rel="noopener">填寫診斷表</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">第一梯內測招募｜限 5 位</div>
+          <h1>用 AI 建立你的英文學習系統，讓英文不再只是上課、收藏教材、重新開始。</h1>
+          <p class="lead">3 週一對一顧問方案，運用顧問諮詢、AI 工作流、科學學習法與學習路徑設計，協助職場成人建立可持續運作的英文學習系統。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://forms.gle/your-form-link" target="_blank" rel="noopener">填寫英文學習診斷表</a>
+            <a class="btn btn-secondary" href="#methods">先看方法特色</a>
+          </div>
+          <p class="microcopy">正式價格預計 NT$12,000，第一梯內測價 NT$8,800。適合有明確英文應用場景、願意每週完成任務的人。</p>
+        </div>
+
+        <aside class="mockup" aria-label="AI 英文學習系統示意">
+          <div class="browser-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+          <div class="dashboard-title">你的英文學習操作系統</div>
+          <div class="workflow">
+            <div class="workflow-item"><strong>Target</strong><span class="tag">定義成果</span></div>
+            <div class="workflow-item"><strong>AI Workflow</strong><span class="tag">找素材・練輸出</span></div>
+            <div class="workflow-item"><strong>Science-based Practice</strong><span class="tag">間隔重複</span></div>
+            <div class="workflow-item"><strong>Weekly Task</strong><span class="tag">每週產出</span></div>
+            <div class="workflow-item"><strong>Transfer</strong><span class="tag">真實應用</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="section-head center">
+          <h2>很多人學英文，是不斷重新開始</h2>
+          <p class="section-subtitle">買課、下載 App、收藏資源、用 AI 翻譯和改文法。這些都有用，但如果沒有路徑、任務與回饋，很容易又回到原點。</p>
+        </div>
+        <div class="cards">
+          <article class="card pain-card"><div class="number">1</div><h3>買過課，但上完就停了</h3><p>課程內容不差，但結束後不知道每天該練什麼，也沒有後續回饋。</p></article>
+          <article class="card pain-card"><div class="number">2</div><h3>收藏很多資源，真正使用的很少</h3><p>YouTube、Podcast、文章與 App 都有，但缺少篩選與安排。</p></article>
+          <article class="card pain-card"><div class="number">3</div><h3>AI 只停在翻譯和改文法</h3><p>ChatGPT 很強，但你還沒有把它變成素材來源、陪練與回饋者。</p></article>
+          <article class="card pain-card"><div class="number">4</div><h3>英文學習和真實場景脫節</h3><p>練了單字、文法與聽力，工作信件、會議發言、簡報表達仍然用不上。</p></article>
+          <article class="card pain-card"><div class="number">5</div><h3>每次重新開始，都從找教材開始</h3><p>不是沒有動機，而是缺少可重複執行的節奏。</p></article>
+          <article class="card pain-card"><div class="number">6</div><h3>看似努力，卻沒有累積感</h3><p>學習行為分散，沒有被設計成一段有任務、有回饋、有產出的旅程。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="highlight-band">
+          <div>
+            <h2>這不是英文課，而是一套英文學習系統設計服務</h2>
+            <p style="margin-top:16px;">我不會從文法、單字、發音開始教你。這個方案要處理的是：你如何在自己的生活與工作中，持續、有效、有回饋地學英文。</p>
+          </div>
+          <div class="compare">
+            <div class="compare-box">
+              <h3>一般英文學習</h3>
+              <ul>
+                <li>以教材或老師為中心</li>
+                <li>上課時有感覺，課後容易中斷</li>
+                <li>AI 主要用來翻譯、改錯</li>
+                <li>學到很多，但不一定用得出來</li>
+              </ul>
+            </div>
+            <div class="compare-box">
+              <h3>這個方案</h3>
+              <ul>
+                <li>以你的真實使用場景為中心</li>
+                <li>設計每週任務與具體輸出</li>
+                <li>AI 成為素材來源、陪練與回饋者</li>
+                <li>把英文接回工作、職涯與生活情境</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="methods">
+      <div class="container">
+        <div class="section-head">
+          <h2>四種方法，建立你的英文學習系統</h2>
+          <p class="section-subtitle">這個方案不是再提供更多教材，而是把顧問諮詢、AI 工具、學習科學與路徑設計整合成一套可執行的學習機制。</p>
+        </div>
+        <div class="methods">
+          <article class="method-card">
+            <div class="method-label">方法一｜顧問諮詢</div>
+            <h3>釐清你真正的學習動力與卡點</h3>
+            <p>很多人說想學英文，但背後可能是工作會議聽不懂、想轉外商、想看英文產業資訊、或一開口就緊張。若一開始沒有釐清真正場景，學習很容易變成什麼都想補一點。</p>
+            <ul>
+              <li>釐清英文對你工作、職涯或生活的意義</li>
+              <li>找出過去學習中斷的真正原因</li>
+              <li>確認你願意投入的時間與行動代價</li>
+            </ul>
+          </article>
+
+          <article class="method-card">
+            <div class="method-label">方法二｜AI 工作流</div>
+            <h3>讓 AI 成為素材來源、陪練與回饋者</h3>
+            <p>多數人使用 AI 學英文，還停在翻譯、改文法、查單字。這些有幫助，但不會自然形成學習系統。你需要的是可重複執行的 AI 練習流程。</p>
+            <ul>
+              <li>用 AI 找適合程度的文章、影片與主題</li>
+              <li>設計閱讀、口說、寫作、面試練習流程</li>
+              <li>建立屬於你的 prompt 模板與回饋機制</li>
+            </ul>
+          </article>
+
+          <article class="method-card">
+            <div class="method-label">方法三｜科學學習法</div>
+            <h3>讓練習符合大腦真正學得會的方式</h3>
+            <p>看完文章、背完單字、聽完課，當下覺得懂了，過幾天又忘了。這通常不是不認真，而是練習方式沒有被設計。</p>
+            <ul>
+              <li>間隔重複：在不同時間點回來重複使用</li>
+              <li>主動回想：練習從記憶中取出，而非一直看答案</li>
+              <li>多感官學習：讀、聽、說、寫、錄音與回放</li>
+              <li>情境化練習：把句型放進你真的會用到的場景</li>
+            </ul>
+          </article>
+
+          <article class="method-card">
+            <div class="method-label">方法四｜學習路徑設計</div>
+            <h3>把英文學習變成有任務、有回饋、有產出的旅程</h3>
+            <p>多數人最常卡在每天不知道要做什麼。今天看影片，明天背單字，後天聽 Podcast，忙起來就斷掉。資源之間需要被串成路徑。</p>
+            <ul>
+              <li>Target：定義三週後要完成的成果</li>
+              <li>Task：每週設計一個具體產出</li>
+              <li>Touchpoint：安排診斷、會談、任務與回饋節點</li>
+              <li>Transfer：把英文用回工作、職涯與生活</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" id="outcomes">
+      <div class="container">
+        <div class="section-head center">
+          <h2>三週後，你會完成什麼？</h2>
+          <p class="section-subtitle">這個方案結束後，你帶走的不是一堆建議，而是一套可以繼續使用的英文學習系統。</p>
+        </div>
+        <div class="outcomes">
+          <div class="outcome-card"><strong>個人英文學習目標地圖</strong><p>釐清你真正需要英文的場景、任務與優先順序。</p></div>
+          <div class="outcome-card"><strong>AI 英文學習工作流</strong><p>知道如何用 AI 找素材、拆解內容、練習輸出、取得回饋。</p></div>
+          <div class="outcome-card"><strong>每週英文任務設計</strong><p>你會知道每週要做什麼，而不是每天重新煩惱從哪裡開始。</p></div>
+          <div class="outcome-card"><strong>科學學習法練習安排</strong><p>把間隔重複、主動回想、多感官與情境化練習放入流程。</p></div>
+          <div class="outcome-card"><strong>Prompt 模板包</strong><p>包含閱讀、摘要、口說、寫作、面試、工作 email 等情境。</p></div>
+          <div class="outcome-card"><strong>一個真實英文輸出成果</strong><p>例如英文自我介紹、文章摘要、工作 email、面試回答或簡報大綱。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="section-head center">
+          <h2>4T 英文學習移轉模型</h2>
+          <p class="section-subtitle">每一段學習都要有成果、任務、觸點與真實應用，才有機會從「學過」變成「用得出來」。</p>
+        </div>
+        <div class="model-row">
+          <div class="model-card"><div class="model-letter">T</div><h3>Target</h3><p>定義成果。先釐清你三週後要完成什麼，而不只是想讓英文變好。</p></div>
+          <div class="model-card"><div class="model-letter">T</div><h3>Task</h3><p>設計任務。每週都要有具體產出，例如摘要、錄音、email 或面試回答。</p></div>
+          <div class="model-card"><div class="model-letter">T</div><h3>Touchpoint</h3><p>安排觸點。學習不能只靠自律，需要診斷、會談、任務、回饋與修正。</p></div>
+          <div class="model-card"><div class="model-letter">T</div><h3>Transfer</h3><p>回到真實情境。把練習成果接回你的工作、職涯、家庭或生活。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="process">
+      <div class="container">
+        <div class="section-head">
+          <h2>三週流程</h2>
+          <p class="section-subtitle">每一週都會完成一個階段性產出。這不是聽完就結束的方案，你需要實際練習、提交、修正，這套系統才會開始運作。</p>
+        </div>
+        <div class="timeline">
+          <article class="timeline-card">
+            <div class="timeline-step">Step 0</div>
+            <div><h3>事前診斷</h3><p>填寫英文學習診斷表，內容包含目前程度、英文使用場景、過去學習經驗、最常中斷的原因、每週可投入時間、AI 使用經驗與三週期待成果。</p></div>
+          </article>
+          <article class="timeline-card">
+            <div class="timeline-step">Week 1</div>
+            <div><h3>顧問諮詢：目標、動力與卡點診斷</h3><p>釐清你為什麼想學英文、英文對你目前的工作或生活有什麼意義、過去中斷的真正原因，以及三週後要完成什麼具體成果。</p></div>
+          </article>
+          <article class="timeline-card">
+            <div class="timeline-step">Week 2</div>
+            <div><h3>AI 工作流與科學學習法設計</h3><p>設計你的 AI 英文練習流程、適合的英文素材來源、間隔重複與主動回想安排，以及閱讀、口說、寫作或工作英文的練習方式。</p></div>
+          </article>
+          <article class="timeline-card">
+            <div class="timeline-step">Week 3</div>
+            <div><h3>學習路徑與真實應用</h3><p>把英文學習接回真實場景，設計接下來 30 天可以持續執行的路徑，完成一個真實英文輸出成果。</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container two-col">
+        <div class="check-card">
+          <h3>這個方案適合誰？</h3>
+          <ul class="audience-list">
+            <li>想學英文很久，但一直斷斷續續</li>
+            <li>買過課、用過 App，但沒有建立持續練習機制</li>
+            <li>知道 AI 可以學英文，但只會拿來翻譯或改文法</li>
+            <li>工作上需要英文閱讀、寫作、簡報、會議或面試</li>
+            <li>希望英文學習能接到自己的工作、職涯或生活情境</li>
+            <li>願意每週投入至少 2–3 小時練習</li>
+          </ul>
+        </div>
+        <div class="no-card">
+          <h3>這個方案不適合誰？</h3>
+          <ul class="audience-list">
+            <li>完全零基礎，期待從 ABC 開始</li>
+            <li>主要目標是 TOEIC、IELTS、TOEFL 短期衝分</li>
+            <li>期待老師逐字教文法、發音或單字</li>
+            <li>只想快速變流利，但不想每週完成任務</li>
+            <li>不想使用 AI 工具</li>
+            <li>只想聽建議，但不想實際練習、提交與修正</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="container pricing">
+        <div class="price-card">
+          <div class="eyebrow" style="background:rgba(255,255,255,.12); color:#fff;">第一梯內測｜限 5 位</div>
+          <h2>3 週一對一顧問方案</h2>
+          <div class="price">NT$8,800</div>
+          <p class="original-price">正式價格預計 NT$12,000</p>
+          <a class="btn btn-primary" href="https://forms.gle/your-form-link" target="_blank" rel="noopener">填寫英文學習診斷表</a>
+          <p style="margin-top:18px; color:rgba(255,255,255,.76);">填表不代表一定錄取。我會根據你的英文需求、目前程度、每週可投入時間與學習目標，判斷方案是否適合你。</p>
+        </div>
+        <div class="detail-card">
+          <h3>方案內容</h3>
+          <ul class="price-list">
+            <li><strong>形式：</strong>線上 1 對 1 顧問諮詢</li>
+            <li><strong>期間：</strong>3 週</li>
+            <li><strong>次數：</strong>3 次會談，每次 75–90 分鐘</li>
+            <li><strong>事前作業：</strong>英文學習診斷表</li>
+            <li><strong>每週任務：</strong>每週一個英文輸出任務</li>
+            <li><strong>學習工具：</strong>ChatGPT、Gemini、Claude 或其他 AI 工具皆可</li>
+            <li><strong>交付物：</strong>學習目標地圖、AI 工作流、Prompt 模板、科學學習安排、30 天後續計畫</li>
+          </ul>
+          <h3 style="margin-top:26px;">內測條件</h3>
+          <ul class="price-list">
+            <li>完成三次一對一會談</li>
+            <li>每週完成指定任務</li>
+            <li>願意使用 AI 工具進行練習</li>
+            <li>結束後提供真實回饋</li>
+            <li>願意協助我優化這套服務流程</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container profile">
+        <div class="profile-badge">
+          <h3>為什麼由我來設計這個方案？</h3>
+          <div class="chips">
+            <span class="chip">Learning & Development</span>
+            <span class="chip">ICF Coaching</span>
+            <span class="chip">Learning Transfer</span>
+            <span class="chip">AI Workflow</span>
+            <span class="chip">Adult Learning</span>
+          </div>
+        </div>
+        <div>
+          <p>我不是英文老師。我的專業在於學習設計、人才發展、教練會談與學習移轉。</p>
+          <p style="margin-top:14px;">我設計這個方案，是因為很多成人不是不想學英文，而是缺乏一套能把目標、任務、回饋與真實應用串起來的系統。</p>
+          <p style="margin-top:14px;">AI 讓英文學習資源變得更容易取得，但資源變多不代表學習會自動發生。真正需要設計的，是你如何每天使用、每週產出、持續修正，最後把英文用在自己的真實情境裡。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="section-head center">
+          <h2>常見問題</h2>
+        </div>
+        <div class="faq">
+          <div class="faq-item active">
+            <button class="faq-question" type="button">這是英文課嗎？<span class="faq-icon">+</span></button>
+            <div class="faq-answer">不是。這不是文法、單字或發音教學課，而是一對一英文學習系統設計服務。你會建立自己的學習目標、任務、AI 練習流程與後續計畫。</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button">我的英文很差，可以參加嗎？<span class="faq-icon">+</span></button>
+            <div class="faq-answer">如果你是完全零基礎，這個方案可能不適合。比較適合已經有基本英文能力，但長期卡在無法持續、無法輸出、無法應用的人。</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button">我需要會用 ChatGPT 嗎？<span class="faq-icon">+</span></button>
+            <div class="faq-answer">不需要很熟，但需要願意嘗試。方案中會協助你建立基本的 AI 英文學習流程。</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button">三週後英文會變流利嗎？<span class="faq-icon">+</span></button>
+            <div class="faq-answer">不會做這種承諾。三週的目標是建立一套可持續執行的英文學習系統，並完成至少一個真實英文輸出成果。</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button">需要每週花多少時間？<span class="faq-icon">+</span></button>
+            <div class="faq-answer">建議每週至少 2–3 小時。低於這個時間，系統可以設計，但成果會有限。</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-question" type="button">如果我想準備 TOEIC 或 IELTS 適合嗎？<span class="faq-icon">+</span></button>
+            <div class="faq-answer">如果你的主要目標是考試衝分，這個方案不是最適合。它更適合職場應用、自主學習與真實情境輸出。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="final-cta">
+          <h2>申請 3 週內測名額</h2>
+          <p>如果你想建立一套自己的英文學習系統，而不是再買一堂新的英文課，可以先填寫診斷表。我會優先選擇有明確英文應用場景、願意每週完成任務的人。</p>
+          <a class="btn btn-primary" href="https://forms.gle/your-form-link" target="_blank" rel="noopener">填寫英文學習診斷表</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© AI 英文學習系統設計｜3 週一對一顧問方案</div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.faq-question').forEach((button) => {
+      button.addEventListener('click', () => {
+        const item = button.closest('.faq-item');
+        item.classList.toggle('active');
+      });
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', function (e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+</body>
+</html>
